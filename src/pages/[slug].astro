@@ -1,0 +1,203 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  const pages = [
+    {
+      slug: "research",
+      title: "Research",
+      subtitle: "科学研究",
+      description: "Exploring intelligent optimization, energy systems and complex decision-making.",
+      color: "#E3E9DF",
+      topics: [
+        "Dynamic Multiobjective Optimization",
+        "Evolutionary Computation",
+        "Industrial Energy Systems",
+        "Production-Energy Coordination"
+      ]
+    },
+    {
+      slug: "projects",
+      title: "Projects",
+      subtitle: "个人作品",
+      description: "Turning ideas into practical and meaningful digital products.",
+      color: "#E6DFEE",
+      topics: [
+        "Min's Lab",
+        "Scientific Plot Studio",
+        "Energy Scheduling Simulator"
+      ]
+    },
+    {
+      slug: "ai-lab",
+      title: "AI Lab",
+      subtitle: "人工智能实验室",
+      description: "Exploring artificial intelligence and intelligent workflows.",
+      color: "#DFE7F0",
+      topics: [
+        "AI Research Assistant",
+        "Intelligent Workflows",
+        "Personal Knowledge Base",
+        "AI Agents"
+      ]
+    },
+    {
+      slug: "about-me",
+      title: "About Me",
+      subtitle: "关于我",
+      description: "A curious researcher, builder and lifelong learner.",
+      color: "#E7E7DF",
+      topics: [
+        "Academic Journey",
+        "Technical Skills",
+        "Personal Interests",
+        "Learning and Growth"
+      ]
+    }
+  ];
+
+  return pages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page }
+  }));
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout title={`${page.title} | Min's Lab`}>
+
+  <section class="page-heading">
+
+    <a href="/#explore" class="back-link">
+      ← Back to the Lab
+    </a>
+
+    <p class="eyebrow">
+      MIN'S LAB / {page.title.toUpperCase()}
+    </p>
+
+    <h1>{page.title}<span>.</span></h1>
+
+    <p class="page-subtitle">{page.subtitle}</p>
+
+    <p class="page-description">
+      {page.description}
+    </p>
+
+  </section>
+
+  <section class="topic-grid">
+
+    {page.topics.map((topic, index) => (
+      <article
+        class="topic-card"
+        style={`--topic-color: ${page.color}`}
+      >
+
+        <div class="topic-top">
+          <span>
+            {String(index + 1).padStart(2, "0")}
+          </span>
+
+          <span>↗</span>
+        </div>
+
+        <h3>{topic}</h3>
+
+        <p>More content coming soon.</p>
+
+        <span class="badge">Planned</span>
+
+      </article>
+    ))}
+
+  </section>
+
+</BaseLayout>
+
+<style>
+
+  .page-heading {
+    padding: 65px 0 45px;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 40px;
+  }
+
+  .back-link:hover {
+    color: var(--text);
+  }
+
+  h1 span {
+    color: #A5B49B;
+  }
+
+  .page-subtitle {
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  .page-description {
+    max-width: 650px;
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding-bottom: 90px;
+  }
+
+  .topic-card {
+    padding: 30px;
+    min-height: 230px;
+    border-radius: 22px;
+    background: var(--topic-color);
+    transition: transform 0.25s;
+  }
+
+  .topic-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .topic-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    margin-bottom: 35px;
+    opacity: 0.65;
+  }
+
+  .topic-card h3 {
+    font-size: 28px;
+  }
+
+  .topic-card p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 7px 12px;
+    margin-top: 15px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.5);
+    font-size: 11px;
+  }
+
+  @media (max-width: 650px) {
+    .topic-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>

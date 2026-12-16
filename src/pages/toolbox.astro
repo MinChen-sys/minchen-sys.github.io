@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const tools = [
+  {
+    number: "01",
+    title: "Scientific Plot Studio",
+    description: "Create publication-quality scientific figures.",
+    color: "#E3E9DF"
+  },
+  {
+    number: "02",
+    title: "LaTeX Table Generator",
+    description: "Convert research data into LaTeX tables.",
+    color: "#E6DFEE"
+  },
+  {
+    number: "03",
+    title: "Statistical Analysis",
+    description: "Analyze experimental results and compare algorithms.",
+    color: "#DFE7F0"
+  }
+];
+---
+
+<BaseLayout title="Toolbox | Min's Lab">
+
+  <section class="toolbox-heading">
+
+    <p class="eyebrow">MIN'S LAB / TOOLBOX</p>
+
+    <h1>Small tools.<br />Big ideas.</h1>
+
+    <p class="intro">
+      A collection of practical tools for research,
+      productivity and everyday life.
+    </p>
+
+  </section>
+
+  <section class="card-grid toolbox-grid">
+
+    {tools.map((tool) => (
+
+      <article
+        class="card"
+        style={`--card-color: ${tool.color}`}
+      >
+
+        <div class="card-top">
+          <span class="card-number">{tool.number}</span>
+          <span class="card-icon">↗</span>
+        </div>
+
+        <div>
+          <h3>{tool.title}</h3>
+          <p class="card-description">{tool.description}</p>
+
+          <span class="badge">In development</span>
+        </div>
+
+      </article>
+
+    ))}
+
+  </section>
+
+</BaseLayout>
+
+<style>
+
+  .toolbox-heading {
+    padding: 70px 0 40px;
+  }
+
+  .intro {
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  .toolbox-grid {
+    padding-bottom: 90px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.5);
+    margin-top: 15px;
+  }
+
+</style>

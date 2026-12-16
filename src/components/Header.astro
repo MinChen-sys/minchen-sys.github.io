@@ -1,0 +1,31 @@
+---
+const navItems = [
+  { title: "Home", href: "/" },
+  { title: "Research", href: "/research/" },
+  { title: "Projects", href: "/projects/" },
+  { title: "AI Lab", href: "/ai-lab/" },
+  { title: "Toolbox", href: "/toolbox/" },
+  { title: "Journal", href: "/journal/" },
+  { title: "About", href: "/about-me/" }
+];
+---
+
+<header class="header">
+  <nav class="navigation">
+
+    <a href="/" class="logo">MIN<span>.</span></a>
+
+    <div class="nav-links">
+      {navItems.map((item) => (
+        <a href={item.href}>
+          {item.title}
+        </a>
+      ))}
+    </div>
+
+    <a href="/#explore" class="nav-button">
+      Explore ↗
+    </a>
+
+  </nav>
+</header>

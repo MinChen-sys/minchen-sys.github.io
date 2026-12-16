@@ -1,0 +1,183 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const siteName = "Min's Lab";
+
+const sections = [
+  {
+    number: "01",
+    title: "Research",
+    subtitle: "科学研究",
+    description: "Exploring intelligent optimization, energy systems and complex decision-making.",
+    tags: ["Optimization", "Energy", "AI"],
+    icon: "↗",
+    color: "#E3E9DF"
+  },
+  {
+    number: "02",
+    title: "Projects",
+    subtitle: "个人作品",
+    description: "Turning ideas into practical and meaningful digital products.",
+    tags: ["Development", "Design"],
+    icon: "↗",
+    color: "#E6DFEE"
+  },
+  {
+    number: "03",
+    title: "AI Lab",
+    subtitle: "人工智能实验室",
+    description: "Experimenting with artificial intelligence and intelligent workflows.",
+    tags: ["LLM", "Agent", "RAG"],
+    icon: "✳",
+    color: "#DFE7F0"
+  },
+  {
+    number: "04",
+    title: "Toolbox",
+    subtitle: "实用工具箱",
+    description: "Small tools designed to simplify research, work and everyday life.",
+    tags: ["Python", "Automation"],
+    icon: "＋",
+    color: "#F1E5D5"
+  },
+  {
+    number: "05",
+    title: "Journal",
+    subtitle: "个人随笔",
+    description: "Notes on learning, reading, technology and personal growth.",
+    tags: ["Reading", "Thoughts"],
+    icon: "↗",
+    color: "#EEE1E1"
+  },
+  {
+    number: "06",
+    title: "About Me",
+    subtitle: "关于我",
+    description: "A curious researcher, builder and lifelong learner.",
+    tags: ["Life", "Learning"],
+    icon: "◎",
+    color: "#E7E7DF"
+  }
+];
+---
+
+<BaseLayout title={siteName}>
+
+    <main>
+
+      <!-- Hero -->
+      <section class="hero">
+
+        <div class="hero-content">
+
+          <div class="status">
+            <span class="status-dot"></span>
+            A SPACE IN CONSTANT EVOLUTION
+          </div>
+
+          <p class="eyebrow">WELCOME TO MY DIGITAL SPACE</p>
+
+          <h1>
+            Curious mind.<br />
+            <em>Creative life.</em>
+          </h1>
+
+          <p class="hero-description">
+            Hi, I'm Min. A researcher, a lifelong learner,
+            and an explorer of ideas at the intersection
+            of science, technology and everyday life.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#explore" class="primary-button">
+              Explore my work ↗
+            </a>
+
+            <a href="#about-me" class="secondary-button">
+              About me
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Decorative graphic -->
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="planet"></div>
+
+          <span class="art-text">Think.<br />Explore.<br />Create.</span>
+          <span class="art-star">✳</span>
+        </div>
+
+      </section>
+
+      <!-- Section heading -->
+      <section id="explore" class="explore-section">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MY DIGITAL UNIVERSE</p>
+            <h2>Explore the Lab.</h2>
+          </div>
+
+          <p class="section-description">
+            A collection of research, experiments,
+            projects and ideas.
+          </p>
+        </div>
+
+        <!-- Bento cards -->
+        <div class="card-grid">
+
+          {sections.map((section) => (
+            <a
+            href={`/${section.title.toLowerCase().replaceAll(" ", "-")}/`}
+            id={section.title.toLowerCase().replaceAll(" ", "-")}
+            class="card"
+            style={`--card-color: ${section.color}`}
+            >
+
+
+              <div class="card-top">
+                <span class="card-number">{section.number}</span>
+                <span class="card-icon">{section.icon}</span>
+              </div>
+
+              <div class="card-content">
+                <p class="card-subtitle">{section.subtitle}</p>
+                <h3>{section.title}</h3>
+                <p class="card-description">{section.description}</p>
+
+                <div class="tags">
+                  {section.tags.map((tag) => (
+                    <span>{tag}</span>
+                  ))}
+                </div>
+              </div>
+
+            </a>
+          ))}
+
+        </div>
+
+      </section>
+
+      <!-- Quote -->
+      <section class="quote-section">
+        <span class="quote-mark">“</span>
+
+        <blockquote>
+          Stay curious.<br />
+          Keep learning.<br />
+          Build something meaningful.
+        </blockquote>
+
+        <p>THE PHILOSOPHY OF MIN'S LAB</p>
+      </section>
+
+    </main>
+
+</BaseLayout>
+

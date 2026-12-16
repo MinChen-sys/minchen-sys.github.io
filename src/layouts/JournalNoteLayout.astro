@@ -1,0 +1,72 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+const { frontmatter = {} } = Astro.props;
+const { title = "Learning note", description = "Min's Lab 学习笔记", day = "NOTE", date, tags = [] } = frontmatter;
+---
+<BaseLayout title={`${title} | Min's Lab`} description={description}>
+  <div class="note-shell" lang="zh-CN">
+    <a class="note-back" href="/journal/">← 返回 Journal / 学习笔记</a>
+    <div class="note-meta">
+      <span class="note-day">{day}</span>
+      {date && <time datetime={String(date)}>{date}</time>}
+      {tags.map((tag: string) => <span class="note-tag">{tag}</span>)}
+    </div>
+    <div class="note-grid">
+      <aside class="note-toc" aria-label="文章目录">
+        <p>ON THIS PAGE / 目录</p>
+        <nav id="note-toc-links"></nav>
+      </aside>
+      <article class="note-body" id="note-body">
+        <slot />
+        <div class="note-end"><a href="/journal/">← 返回全部笔记</a><a href="#note-body">回到文章顶部 ↑</a></div>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const toc = document.querySelector("#note-toc-links");
+  const headings = document.querySelectorAll("#note-body h2[id]");
+  if (toc) {
+    toc.replaceChildren();
+    for (const heading of headings) {
+      const a = document.createElement("a");
+      a.href = `#${encodeURIComponent(heading.id)}`;
+      a.textContent = heading.textContent;
+      toc.append(a);
+    }
+  }
+</script>
+<style>
+  .note-shell { padding: 44px 0 80px; max-width: 1160px; margin: 0 auto; }
+  .note-back { display: inline-block; font-size: 14px; color: var(--muted); margin-bottom: 26px; }
+  .note-back:hover, .note-end a:hover { text-decoration: underline; }
+  .note-meta { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+  .note-day { background: #263d34; color: #fff; border-radius: 30px; padding: 7px 12px; font-weight: 700; letter-spacing: .08em; }
+  .note-tag { border: 1px solid var(--line); padding: 5px 10px; border-radius: 30px; }
+  .note-grid { display: grid; grid-template-columns: minmax(160px, 225px) minmax(0, 1fr); align-items: start; gap: 42px; }
+  .note-toc { position: sticky; top: 115px; padding: 12px 0; max-height: 70vh; overflow-y: auto; }
+  .note-toc p { font-size: 11px; color: var(--muted); letter-spacing: .1em; font-weight: 700; }
+  .note-toc nav { display: grid; border-left: 1px solid var(--line); }
+  .note-toc nav :global(a) { font-size: 13px; color: #526357; line-height: 1.6; padding: 8px 12px; }
+  .note-toc nav :global(a:hover) { background: #e3e9df; }
+  .note-body { min-width: 0; font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; }
+  .note-body :global(h1) { font-family: inherit; font-size: clamp(27px, 4vw, 42px); line-height: 1.45; letter-spacing: -.025em; font-weight: 700; margin: 0 0 22px; }
+  .note-body :global(h2) { font-family: inherit; font-size: 24px; font-weight: 650; letter-spacing: -.015em; border-top: 1px solid var(--line); padding-top: 22px; margin: 36px 0 16px; }
+  .note-body :global(h3) { font-family: inherit; font-size: 18px; font-weight: 650; margin: 28px 0 12px; }
+  .note-body :global(p) { margin: 12px 0; }
+  .note-body :global(ul), .note-body :global(ol) { padding-left: 24px; }
+  .note-body :global(table) { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; margin: 20px 0; font-size: 14px; }
+  .note-body :global(th), .note-body :global(td) { border: 1px solid #d9dfd5; padding: 10px 13px; text-align: left; vertical-align: top; min-width: 95px; }
+  .note-body :global(th) { background: #e3e9df; }
+  .note-body :global(td) { background: #ffffff60; }
+  .note-body :global(pre) { padding: 18px; border: 1px solid #d9dfd5; border-radius: 12px; overflow-x: auto; font-size: 13px; line-height: 1.65; tab-size: 2; overflow-wrap: normal; }
+  .note-body :global(code) { font-family: Consolas, "Courier New", monospace; font-size: .88em; }
+  .note-body :global(:not(pre) > code) { background: #e3e9df; padding: 2px 5px; border-radius: 4px; }
+  .note-body :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .note-end { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-top: 1px solid var(--line); margin-top: 45px; padding-top: 20px; font-size: 13px; }
+  @media (max-width: 850px) {
+    .note-grid { grid-template-columns: minmax(0,1fr); gap: 26px; }
+    .note-toc { position: static; max-height: none; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .note-toc nav { grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); }
+  }
+</style>
