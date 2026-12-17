@@ -8,10 +8,27 @@ interface NoteMeta {
   description?: string;
   tags?: string[];
   day?: string;
+  category?: string;
 }
 const notes = Object.values(
   import.meta.glob<MarkdownInstance<NoteMeta>>("./journal/*.md", { eager: true })
 ).filter(note => note.url).sort((a, b) => String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
+const totalNotes = notes.length;
+
+const learningDays = new Set(
+  notes.map(note => String(note.frontmatter.date || ""))
+    .filter(Boolean)
+).size;
+
+const categories = [...new Set(
+  notes.map(note => note.frontmatter.category || "Uncategorized")
+)].sort();
+
+const allTags = [...new Set(
+  notes.flatMap(note => note.frontmatter.tags || [])
+)].sort((a, b) => a.localeCompare(b));
+
+const totalTopics = allTags.length;
 ---
 <BaseLayout title="Journal | Min's Lab" description="学习笔记、开发记录与个人思考">
   <section class="journal" lang="zh-CN">
@@ -21,6 +38,27 @@ const notes = Object.values(
       <p class="journal-intro">学习笔记 · 技术探索 · 个人成长</p>
       <p class="journal-description">记录每一次学习与实践，将知识沉淀为可以回顾、复用和持续完善的经验。</p>
     </header>
+    <div class="journal-stats">
+
+  <div class="stat-card">
+    <span class="stat-label">Total Notes</span>
+    <strong>{totalNotes}</strong>
+    <span class="stat-caption">累计笔记数量</span>
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-label">Learning Days</span>
+    <strong>{learningDays}</strong>
+    <span class="stat-caption">累计记录天数</span>
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-label">Topics</span>
+    <strong>{totalTopics}</strong>
+    <span class="stat-caption">知识标签数量</span>
+  </div>
+
+</div>
     <div class="search-panel">
 
   <label for="journal-search">
@@ -45,18 +83,81 @@ const notes = Object.values(
   </p>
 
 </div>
+<div class="filter-panel">
+
+  <div class="filter-group">
+
+    <label for="category-filter">
+      Category
+    </label>
+
+    <select id="category-filter">
+
+      <option value="">All categories</option>
+
+      {categories.map(category => (
+        <option value={category}>
+          {category}
+        </option>
+      ))}
+
+    </select>
+
+  </div>
+
+  <div class="filter-group">
+
+    <p class="filter-title">Topics</p>
+
+    <div class="tag-filters">
+
+      <button
+        type="button"
+        class="filter-tag active"
+        data-tag=""
+        aria-pressed="true"
+      >
+        All
+      </button>
+
+      {allTags.map(tag => (
+        <button
+          type="button"
+          class="filter-tag"
+          data-tag={tag}
+          aria-pressed="false"
+        >
+          {tag}
+        </button>
+      ))}
+
+    </div>
+
+  </div>
+
+</div>
     <div class="journal-list-heading">
       <h2>Development notes</h2>
-      <span>{notes.length} 篇笔记</span>
+<span id="result-count" aria-live="polite">
+  {notes.length} / {notes.length} 篇笔记
+</span>
     </div>
     <div class="journal-list">
       {notes.map(note => (
-        <a class="journal-entry" href={note.url}>
+<a
+  class="journal-entry"
+  href={note.url}
+  data-category={note.frontmatter.category || "Uncategorized"}
+  data-tags={JSON.stringify(note.frontmatter.tags || [])}
+>
           <div class="entry-meta">
             <span>{note.frontmatter.day || "NOTE"}</span>
             <time datetime={String(note.frontmatter.date)}>{note.frontmatter.date}</time>
           </div>
           <div class="entry-content">
+          <span class="note-category">
+  {note.frontmatter.category || "Uncategorized"}
+</span>
             <h3>{note.frontmatter.title}</h3>
             <p>{note.frontmatter.description}</p>
             <div class="tags">{(note.frontmatter.tags || []).map(tag => <span>{tag}</span>)}</div>
@@ -65,6 +166,9 @@ const notes = Object.values(
         </a>
       ))}
     </div>
+    <p id="empty-state" class="empty-state" hidden>
+  No matching notes. 请尝试其他关键词或分类。
+</p>
   </section>
 </BaseLayout>
 <style>
@@ -144,32 +248,262 @@ const notes = Object.values(
 .journal-entry[hidden] {
   display: none;
 }
+/* Learning statistics */
+
+.journal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 35px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  background: #e5e9df;
+  border-radius: 20px;
+}
+
+.stat-card:nth-child(2) {
+  background: #e6dfee;
+}
+
+.stat-card:nth-child(3) {
+  background: #dfe7f0;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  font-family: Georgia, serif;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.stat-caption {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Filters */
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.filter-group label,
+.filter-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+#category-filter {
+  width: 100%;
+  max-width: 280px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-tag {
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.filter-tag:hover {
+  background: #e5e9df;
+}
+
+.filter-tag.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: white;
+}
+
+.filter-tag:focus-visible {
+  outline: 2px solid #829479;
+  outline-offset: 3px;
+}
+
+/* Article category */
+
+.note-category {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.6);
+  font-size: 11px;
+}
+
+/* Empty search results */
+
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+}
+
+.empty-state[hidden],
+.journal-entry[hidden] {
+  display: none;
+}
+
+/* Mobile adaptation */
+
+@media (max-width: 650px) {
+  .journal-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 20px;
+  }
+
+  .stat-card strong {
+    font-size: 38px;
+  }
+
+  .filter-panel {
+    padding: 18px;
+  }
+}
 </style>
 <script>
 
   const searchInput =
     document.querySelector<HTMLInputElement>("#journal-search");
 
+  const categoryFilter =
+    document.querySelector<HTMLSelectElement>("#category-filter");
+
   const entries =
     document.querySelectorAll<HTMLElement>(".journal-entry");
 
-  searchInput?.addEventListener("input", () => {
+  const tagButtons =
+    document.querySelectorAll<HTMLButtonElement>(".filter-tag");
 
-    const keyword = searchInput.value
+  const resultCount =
+    document.querySelector<HTMLElement>("#result-count");
+
+  const emptyState =
+    document.querySelector<HTMLElement>("#empty-state");
+
+  let selectedTag = "";
+
+  function filterNotes() {
+
+    const keyword = (searchInput?.value || "")
       .trim()
       .toLowerCase();
 
-    entries.forEach((entry) => {
+    const category = categoryFilter?.value || "";
+
+    let visibleCount = 0;
+
+    entries.forEach(entry => {
 
       const content = (entry.textContent || "")
         .toLowerCase();
 
-      const matches = content.includes(keyword);
+      const entryCategory = entry.dataset.category || "";
 
-      entry.hidden = !matches;
+      const entryTags: string[] =
+        JSON.parse(entry.dataset.tags || "[]");
+
+      // 判断三个筛选条件
+
+      const matchesSearch =
+        content.includes(keyword);
+
+      const matchesCategory =
+        !category || entryCategory === category;
+
+      const matchesTag =
+        !selectedTag || entryTags.includes(selectedTag);
+
+      // 同时满足三个条件
+
+      const visible =
+        matchesSearch &&
+        matchesCategory &&
+        matchesTag;
+
+      entry.hidden = !visible;
+
+      if (visible) {
+        visibleCount++;
+      }
+
+    });
+
+    if (resultCount) {
+      resultCount.textContent =
+        `${visibleCount} / ${entries.length} 篇笔记`;
+    }
+
+    if (emptyState) {
+      emptyState.hidden = visibleCount !== 0;
+    }
+
+  }
+
+  searchInput?.addEventListener("input", filterNotes);
+
+  categoryFilter?.addEventListener("change", filterNotes);
+
+  tagButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      selectedTag = button.dataset.tag || "";
+
+      tagButtons.forEach(item => {
+        item.classList.remove("active");
+        item.setAttribute("aria-pressed", "false");
+      });
+
+      button.classList.add("active");
+      button.setAttribute("aria-pressed", "true");
+
+      filterNotes();
 
     });
 
   });
+
+  filterNotes();
 
 </script>
