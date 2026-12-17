@@ -21,6 +21,30 @@ const notes = Object.values(
       <p class="journal-intro">学习笔记 · 技术探索 · 个人成长</p>
       <p class="journal-description">记录每一次学习与实践，将知识沉淀为可以回顾、复用和持续完善的经验。</p>
     </header>
+    <div class="search-panel">
+
+  <label for="journal-search">
+    Search your knowledge
+  </label>
+
+  <div class="search-box">
+
+    <span class="search-icon">⌕</span>
+
+    <input
+      id="journal-search"
+      type="search"
+      placeholder="Search notes, topics, tags..."
+      autocomplete="off"
+    />
+
+  </div>
+
+  <p class="search-hint">
+    搜索笔记标题、简介、日期和技术标签
+  </p>
+
+</div>
     <div class="journal-list-heading">
       <h2>Development notes</h2>
       <span>{notes.length} 篇笔记</span>
@@ -69,4 +93,83 @@ const notes = Object.values(
     .entry-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px; }
   }
   @media (prefers-reduced-motion: reduce) { .journal-entry { transition: none; } }
+.search-panel {
+  margin: 35px 0;
+}
+
+.search-panel label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 5px 20px;
+  transition: border-color 0.2s;
+}
+
+.search-box:focus-within {
+  border-color: #829479;
+}
+
+.search-icon {
+  font-size: 28px;
+  color: var(--muted);
+}
+
+.search-box input {
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.search-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.journal-entry[hidden] {
+  display: none;
+}
 </style>
+<script>
+
+  const searchInput =
+    document.querySelector<HTMLInputElement>("#journal-search");
+
+  const entries =
+    document.querySelectorAll<HTMLElement>(".journal-entry");
+
+  searchInput?.addEventListener("input", () => {
+
+    const keyword = searchInput.value
+      .trim()
+      .toLowerCase();
+
+    entries.forEach((entry) => {
+
+      const content = (entry.textContent || "")
+        .toLowerCase();
+
+      const matches = content.includes(keyword);
+
+      entry.hidden = !matches;
+
+    });
+
+  });
+
+</script>
